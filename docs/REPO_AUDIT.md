@@ -486,3 +486,7 @@ other runs. Green runs were slow too: the new-game test took 2.3 and 2.9 of its 
   passed in 1.3 minutes with no retry; three passes over it with retries off, 51 of 51 in 4.0 minutes
   (the new-game test 13–14 s, the battle turns 11–25 s); the Art Style step 8 of 8 in 51 s (4.7–5.8
   minutes on the runner before). It stays a step of its own with one worker.
+- **On the runner** (runs 55 and 56, the pull request's and one started by hand): every test passed at
+  its first attempt. The step took 2.1 and 1.6 minutes (10.3 to 22.4 before), the new-game test 24 and
+  19 s, the battle turns 14 to 32 s, and the Art Style step 58 and 48 s. The boot spec's check passed,
+  so Chromium drew with llvmpipe there.
