@@ -564,3 +564,6 @@ seconds, from three things. They are gone:
   GPU's: 0.20 seconds (Prologue to `sc_ygress_plea`), 0.17 and 0.18 (Chapter II), 0.14 (Chapter III),
   0.18 (the epilogue, the credits, back to the title) and 0.17 (the Midnight Deep's first landing).
   What is left is the moment between a fade reaching black and the next page or loader showing.
+- `tools/covers.mjs` gives a click on Skip 30 seconds: at its high quality in software rendering a
+  frame takes most of a second, and the click ran out its 5 seconds on every try, so the battle
+  cover never got past the opening lines.
