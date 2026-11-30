@@ -432,3 +432,57 @@ the scene before ends on black (127 of 181 do), and the credits and "Fin" card a
 - `expectOnTop` (`e2e/helpers.ts`) checks that nothing is drawn over an element, counting layers that
   ignore the pointer, as the fade does: `toBeVisible` had passed for a card under the fade. The
   chapter-card test uses it, and a new test checks Chapter I's card and narration over the black.
+
+
+# CI's software GL (November 2026)
+
+CI's browser-smoke job failed now and then on the same three tests (run 48 on `main`, runs 51 and 53): the
+boot spec's new-game test ran out of its three minutes at the Game Mode prompt's "Play in Browser" click,
+and the battle-turn test in en-XA and zh-XC never reached the first turn's menu. The same tree passed on
+other runs. Green runs were slow too: the new-game test took 2.3 and 2.9 of its 3 minutes.
+
+- **What run 53's traces show.** Nothing hung; every step was slow. In the new-game test a click took
+  21 s, `fill('')` 15 s, typing seven letters 27 s and a bare `evaluate` 8 s, so the "Play in Browser"
+  click began at 174.5 s of the 180. The page drew a frame about every 2 s. In the battle test every
+  Skip click (given 5 s) ran out while finding the button or waiting for it to hold still, so the
+  opening scene's first line stayed up until the 180 s wait ended. The "session closed" error of runs 48
+  and 51 came after "Test timeout of 180000ms exceeded": the teardown closed the page under a pending
+  call. It was not a crash, as Pass 5 read it.
+- **Why.** The job runs Chromium headed under Xvfb with `LIBGL_ALWAYS_SOFTWARE=1`, meaning Mesa's
+  llvmpipe, but Chromium's GPU blocklist refuses a software GL driver. WebGL fell back to SwiftShader and
+  compositing to software (`chrome://gpu`: "Compositing: Software only", GL "ANGLE (… SwiftShader …)"); the
+  traces' "GPU stall due to ReadPixels" notes come from that path and are absent on llvmpipe. Software
+  compositing copies every WebGL frame to the CPU: a Chromium trace of the title shows
+  `GLES2::ReadPixels` → `CommandBufferHelper::Finish` in each commit, holding the page's main thread
+  while the GPU process draws the frame (3.9 s of 4.5, eight frames). The game draws every frame, so the
+  main thread was almost never free, and each step of an action (an `evaluate`, the two frames of a
+  stability check, each input event) waited up to a frame. One such browser's GPU process used 3.5 of
+  the 4 CPUs; two workers split them between two.
+- **Measured** in a 4-CPU container with the same Chromium build, headed under Xvfb (the title, the
+  naming screen and the Game Mode prompt; for two browsers, a battle's deployment in the second):
+
+  | Chromium draws with | browsers | frames a second | an `evaluate` | a click |
+  | --- | ---: | ---: | ---: | ---: |
+  | SwiftShader (before) | 1 | 2.1 | 470 ms | 5.3 s |
+  | SwiftShader (before) | 2 | 1.1 / 1.7 | 900 / 550 ms | 9.5 s |
+  | llvmpipe (after) | 1 | 7.2 | 1–5 ms | 0.2 s |
+  | llvmpipe (after) | 2 | 4.8 / 6.5 | 1–20 ms | 0.6 s |
+
+- **Fix.** `playwright.config.ts` launches Chromium with `--ignore-gpu-blocklist` when
+  `LIBGL_ALWAYS_SOFTWARE` is set (CI's browser-smoke steps, `tools/browser-test.sh`): it draws with
+  llvmpipe and composites in its GPU process, with no copy back to the page. Headless Chromium keeps
+  SwiftShader either way. The boot spec checks that a headed Chromium given the flag doesn't draw with
+  SwiftShader, so a runner without Mesa fails there by name instead of slowly everywhere (tried by
+  hiding Mesa's drivers). No timeout, retry or worker count changed: two workers fit with the page free.
+- **A wait the slowness hid.** The language sweep waited for the Options rows to go before pressing
+  Escape on the Controller page, but they go at once on the click, and the page opens only after its
+  code loads. With every step taking seconds the Escape always came later; with the page answering in
+  milliseconds it came 20 ms after the click, reached no menu, and the sweep then waited for Options in
+  vain (en-XA and zh-XC, twice each, on the first run with the fix). It now waits for the Controller
+  page's own rows.
+- **Results here** (CI's command for the step: two workers, a retry, traces): before, en-XA's battle turn
+  failed twice as on the runner (3.6 and 3.5 minutes, every Skip click timing out), zh-XC's passed in
+  1.6 minutes and the new-game test took 2.0; the run was stopped there. After, the step's 17 tests
+  passed in 1.3 minutes with no retry; three passes over it with retries off, 51 of 51 in 4.0 minutes
+  (the new-game test 13–14 s, the battle turns 11–25 s); the Art Style step 8 of 8 in 51 s (4.7–5.8
+  minutes on the runner before). It stays a step of its own with one worker.
