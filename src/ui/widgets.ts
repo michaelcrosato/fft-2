@@ -270,9 +270,11 @@ export async function narrate(text: string, timing = text.length): Promise<void>
   el.dir = dir;
   announce(text);
   el.style.opacity = '0';
-  el.style.transition = 'opacity 0.6s';
+  // on the black between scenes nothing else shows: appear at once and brighten fast (an ease-out),
+  // from a committed first style rather than after a timer a slow page may run late
+  el.style.transition = 'opacity 0.6s ease-out';
   uiRoot().appendChild(el);
-  await sleep(30);
+  void el.offsetWidth;
   el.style.opacity = '1';
   // reveal whole letters, about 110 of the original's a second, drawn as one string
   const steps = pieces(text);
@@ -305,9 +307,9 @@ export async function narrate(text: string, timing = text.length): Promise<void>
 export async function titleCard(t1: string, t2?: string, hold = 2600): Promise<void> {
   const el = h('div.titlecard', null, h('div.t1', null, t1), h('div.rule'), t2 ? h('div.t2', null, t2) : null);
   el.dir = dir;
-  el.style.opacity = '0'; el.style.transition = 'opacity 0.9s';
+  el.style.opacity = '0'; el.style.transition = 'opacity 0.9s ease-out';
   uiRoot().appendChild(el);
-  await sleep(30);
+  void el.offsetWidth;
   el.style.opacity = '1';
   audio.sfx('bell', { volume: 0.6 });
   await new Promise<void>((resolve) => {
