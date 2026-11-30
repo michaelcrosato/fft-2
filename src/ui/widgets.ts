@@ -295,6 +295,8 @@ export async function narrate(text: string, timing = text.length): Promise<void>
     const click = () => input.dispatch('confirm');
     el.addEventListener('click', click);
   });
+  // read until it goes: an ease-in leaves no faint tail of the page on black before the next one
+  el.style.transition = 'opacity 0.45s ease-in';
   el.style.opacity = '0';
   await sleep(450);
   el.remove();
@@ -313,6 +315,7 @@ export async function titleCard(t1: string, t2?: string, hold = 2600): Promise<v
     const pop = input.push((a) => { if (a === 'menu' && skipHook) skipHook(); if (a === 'confirm' || a === 'cancel' || (a === 'menu' && skipHook)) done(); return true; });
     function done() { cancelTimer(); pop(); resolve(); }
   });
+  el.style.transition = 'opacity 0.9s ease-in';
   el.style.opacity = '0';
   await sleep(900);
   el.remove();
@@ -341,7 +344,9 @@ export async function fade(dir: 'in' | 'out', secs = 0.6, color = '#000') {
   // the view shows again from a fade in's first frame; a fade out covers it once it has finished
   if (dir === 'in') fadeCovering = false;
   el.style.background = color;
-  el.style.transition = `opacity ${secs}s`;
+  // a fade out eases in and a fade in eases out: the scene shows until the black and from its first
+  // moment, with no stretch of near-black at either end (CSS's default ease lingers near the end)
+  el.style.transition = `opacity ${secs}s ${dir === 'out' ? 'ease-in' : 'ease-out'}`;
   el.style.opacity = dir === 'out' ? '1' : '0';
   await sleep(secs * 1000 + 30);
   if (dir === 'out' && el.style.opacity === '1') fadeCovering = true;

@@ -37,7 +37,6 @@ export const scenes: SceneDef[] = [
     id: 's4_title', music: 'chapter',
     cmds: [
       ['title', 'Chapter IV', 'For Whom the Crown'],
-      ['wait', 1.2],
       ['narrate', 'By the second autumn of the Pride War, Ivaldis had two regents, two armies and no king. The White Lion held the north, the Black Lion the south and east.'],
       ['narrate', 'And between them, patient as a spider in the eaves, sat the Glorian Church — feeding both Lions from its hand, and waiting to see which of them it would bury.'],
       ['map', 'zeltmoor_court', { time: 'dusk' }],
