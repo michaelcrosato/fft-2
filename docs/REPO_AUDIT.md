@@ -524,3 +524,25 @@ The whole Chromium suite passed but one test: the controller test of the world m
 Chronicle failed 4 times in 8 runs, as often on `main` as on this work. It pressed the pad as soon as
 the map's status was in the page, which is before the loader lifts, and the loader takes every
 press; it now waits for the loader to go, as `waitForUiText` does (6 runs in 6 since).
+
+# Black between fades (November 2026)
+
+With the fades animating, a full run still found stretches of black with nothing on it of 1 to 2.4
+seconds, from three things. They are gone:
+
+- CSS's default `ease` reaches near-black early and lingers there for the last quarter of a fade
+  out: about 0.4 seconds of an almost black screen on every 1.5-second fade out, before the next
+  thing could show. Fade outs ease in now (the scene shows until the black) and fade ins ease out
+  (it shows from the first moment); chapter cards and narration fade out the same way, so no faint
+  tail of them stays on the black (`src/ui/widgets.ts`).
+- Pauses written on an empty screen: the 1.2 seconds after the Chapter II and IV cards are gone
+  (the card's own fade is the breath), and the white-out after Altessa and the dark after the
+  epilogue's stab hold 0.6 seconds instead of 1.5. No script spends more than a second on a black
+  screen with nothing on it.
+- Every chapter, the epilogue, the credits and the 28 side steps were played again, four runs at
+  once in a 480 × 270 window (the software renderer's frames stay short): no page error, and the
+  longest stretch of black with nothing on it was 0.52 seconds in the Prologue and Chapter I,
+  0.88 in Chapter II, 0.84 in Chapter III, 0.61 and 0.43 in Chapter IV, under 0.6 in every side
+  step and 1.02 in the epilogue (its stab). Each of the longest, timed alone: Chapter II's Dorian
+  scene 0.19 seconds, the end of `zirkel_after` 0.24, `c3_vessel` into the roof 0.15, and the
+  epilogue's stab 0.72 (its 0.6-second pause and the edges of its fades).
