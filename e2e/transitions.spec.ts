@@ -326,6 +326,31 @@ test("a scene's fade is a fade, not a cut followed by a still screen", async ({
 	errors.assertClean();
 });
 
+test("nothing is drawn under a fade's black, so what shows on it doesn't wait on hidden frames", async ({
+	page,
+}, info) => {
+	const errors = watchErrors(page);
+	// Chapter I opens on black (a fade out of 0 s), its card and narration shown over it
+	await page.goto(
+		gameUrl(info, { test: "scene", id: "sc_galwyn_pre", quality: "low" }),
+	);
+	await expect(page.locator(".titlecard")).toHaveCSS("opacity", "1");
+	const draws = await page.evaluate(async () => {
+		const screen = (window as unknown as { __game: Game }).__game.screen!;
+		const render = screen.render;
+		let n = 0;
+		screen.render = () => {
+			n++;
+			render.call(screen);
+		};
+		await new Promise((r) => setTimeout(r, 1000));
+		screen.render = render;
+		return n;
+	});
+	expect(draws, "3D frames drawn in a second under the black").toBe(0);
+	errors.assertClean();
+});
+
 test("skipping chapter cards does not flash an empty scene or restart the loader", async ({
 	page,
 }, info) => {

@@ -443,3 +443,13 @@ for a scene's first one). The layer's z-index keeps its place, so it is put in t
 (`src/ui/widgets.ts`): Chapter II's 1.5-second fade outs darken over their 1.5 seconds, and the next
 scene follows the black in about 0.3 seconds. An e2e test samples the layer through the first
 scene's fade in, which must pass through the values between (it went from 1 to 0 at once).
+
+- The game drew the 3D view every frame under a fade's black too, so on a slow device whatever shows
+  over the black waited on frames nobody saw: entering a scene from black, its opening narration
+  showed 1.9 seconds after the loader lifted in software rendering (frames of 400 to 530 ms). Nothing
+  is drawn while the fade covers the screen now, as nothing was drawn under the loader, and the same
+  narration shows in 0.13 seconds; drawing resumes with a fade in's first frame (`fadeCovers()`).
+- `s4_zeltmoor_post` walked Adria six tiles up a stair while the screen was black (1.6 seconds of
+  black): she is placed there instead. Walking every script as the runner does, no other scene
+  spends more than a second on black with nothing on it, except two pauses written as pauses
+  (`c4b_altessa_post` and `c4b_epilogue_crown`, 1.5 seconds each).
