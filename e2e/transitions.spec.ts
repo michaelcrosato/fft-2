@@ -14,6 +14,7 @@ type TestWindow = Window & {
 import {
 	expectInViewport,
 	expectNoHorizontalOverflow,
+	expectOnTop,
 	expectRendering,
 	gameUrl,
 	press,
@@ -260,6 +261,8 @@ test("chapter cards remain visible and subsequent actor setup stays covered", as
 	await expect(page.locator(".titlecard")).toBeVisible();
 	await expect(page.locator("#loading")).toHaveCount(0);
 	await expect(page.locator(".titlecard")).toHaveCSS("opacity", "1");
+	// the scene opens on black (a fade out of 0 s): the card is drawn over it
+	await expectOnTop(page, ".titlecard");
 	await page.keyboard.press("Enter");
 	await expect(page.locator(".dialogue")).toBeVisible();
 	await expect(page.locator("#loading")).toHaveCount(0);
@@ -272,6 +275,25 @@ test("chapter cards remain visible and subsequent actor setup stays covered", as
 		JSON.stringify(covered),
 	).toBe(true);
 	await expect(page.locator(".fade")).toHaveCSS("opacity", "0");
+	errors.assertClean();
+});
+
+test("narration and chapter cards are drawn over the black a scene fades to", async ({
+	page,
+}, info) => {
+	const errors = watchErrors(page);
+	// Chapter I opens on black: its card, then narration, before the scene fades in
+	await page.goto(
+		gameUrl(info, { test: "scene", id: "sc_galwyn_pre", quality: "low" }),
+	);
+	await expect(page.locator(".titlecard")).toHaveCSS("opacity", "1");
+	await expect(page.locator(".fade")).toHaveCSS("opacity", "1");
+	await expectOnTop(page, ".titlecard");
+	await page.keyboard.press("Enter");
+	await expect(page.locator(".narration")).toContainText("One year earlier.");
+	await expect(page.locator(".narration")).toHaveCSS("opacity", "1");
+	await expect(page.locator(".fade")).toHaveCSS("opacity", "1");
+	await expectOnTop(page, ".narration");
 	errors.assertClean();
 });
 

@@ -87,6 +87,30 @@ export async function expectInViewport(page: Page, selector: string) {
   expect(box!.y + box!.height).toBeLessThanOrEqual(vp.height + 1);
 }
 
+/**
+ * Nothing is drawn over the middle of the element: what the player sees there is the element itself.
+ * `toBeVisible` passes for an element that sits under another one, such as a black fade.
+ */
+export async function expectOnTop(page: Page, selector: string) {
+  const found = await page.evaluate((sel) => {
+    const el = document.querySelector(sel);
+    if (!el) return 'missing';
+    const r = el.getBoundingClientRect();
+    // hit testing passes through `pointer-events: none` (the fade has it); painting doesn't, so count everything
+    const all = document.createElement('style');
+    all.textContent = '* { pointer-events: auto !important; }';
+    document.head.append(all);
+    const stack = document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    all.remove();
+    for (const hit of stack) {
+      if (el.contains(hit)) return 'on top';
+      if (getComputedStyle(hit).opacity !== '0') return `under ${hit.id || hit.className || hit.tagName}`;
+    }
+    return 'not drawn there';
+  }, selector);
+  expect(found, `${selector} is drawn on top`).toBe('on top');
+}
+
 /** boxes of two elements don't overlap */
 export async function expectNoOverlap(page: Page, a: string, b: string) {
   const [ba, bb] = await Promise.all([page.locator(a).first().boundingBox(), page.locator(b).first().boundingBox()]);

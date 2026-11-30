@@ -168,14 +168,16 @@ dialog.game-mode-prompt {
 .menu.title-menu .item { font-family: var(--font-head); font-weight: 500; letter-spacing: 0.05em; font-size: 1.08em; }
 .menu .desc { font-size: 0.82em; font-style: italic; color: var(--ink-soft); max-width: 300px; white-space: normal; margin: 6px 4px 0; }
 .menu { z-index: 2; }
-/* stacking inside #ui: menus 2 · full-screen menus 5 (inline) · banners 20 · dialogue 30 · narration 35 · prompts 40 · toasts 45 · fades 50 */
+/* stacking inside #ui: menus 2 · full-screen menus 5 (inline) · banners 20 · dialogue 30 · fades 33 · narration 35 · prompts 40 · toasts 45.
+   A script's fade covers the scene and its dialogue; what it shows on that black (narration, chapter cards,
+   choices, toasts) sits above the fade, or the player sees only black. */
 .banner, .floater { z-index: 20; }
 .dialogue { z-index: 30; }
+.fade { z-index: 33; }
 .narration, .titlecard { z-index: 35; }
 .skipbtn { z-index: 36; }
 .panel.prompt { z-index: 40; }
 .toast { z-index: 45; }
-.fade { z-index: 50; }
 .menu .mclose {
   position: absolute; top: -12px; right: -10px; width: 26px; height: 26px; padding: 0; border-radius: 50%; cursor: pointer;
   background: linear-gradient(180deg, #7c5424, #4e3014); color: #f7e3a8; border: 1px solid #2b1a0a; box-shadow: 0 2px 4px rgba(0,0,0,.4);
