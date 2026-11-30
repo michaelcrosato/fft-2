@@ -7,6 +7,14 @@ import { defineConfig, devices } from '@playwright/test';
 
 const PORT = Number(process.env.E2E_PORT ?? 4173);
 
+// A run that sets up software GL (LIBGL_ALWAYS_SOFTWARE: CI's browser-smoke job and tools/browser-test.sh, both
+// headed under Xvfb) has Chromium draw with it. Chromium's GPU blocklist refuses Mesa's llvmpipe: WebGL then falls
+// back to SwiftShader and compositing to software, which reads every WebGL frame back on the page's main thread.
+// The page answered nothing for a frame at a time (one to two seconds on the runner), so every action crawled and
+// tests ran out of time (docs/REPO_AUDIT.md, CI's software GL). Headless Chromium keeps SwiftShader either way.
+const softwareGL = /^(1|true|yes|y)$/i.test(process.env.LIBGL_ALWAYS_SOFTWARE ?? '');
+const chromiumGL = softwareGL ? { launchOptions: { args: ['--ignore-gpu-blocklist'] } } : {};
+
 export default defineConfig({
   testDir: './e2e',
   outputDir: process.env.E2E_OUTPUT_DIR ?? './e2e-results',
@@ -31,11 +39,11 @@ export default defineConfig({
   },
   projects: [
     // desktop
-    { name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 720 } } },
+    { name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 720 }, ...chromiumGL } },
     { name: 'firefox', use: { ...devices['Desktop Firefox'], viewport: { width: 1280, height: 720 } } },
     { name: 'webkit', use: { ...devices['Desktop Safari'], viewport: { width: 1280, height: 720 } } },
     // phones & tablets, each in the engine it ships with
-    { name: 'mobile-chrome', use: { ...devices['Pixel 10'] } },
+    { name: 'mobile-chrome', use: { ...devices['Pixel 10'], ...chromiumGL } },
     { name: 'mobile-safari', use: { ...devices['iPhone 17 Pro'] } },
     { name: 'small-phone', use: { ...devices['iPhone SE (3rd gen)'] } },
     { name: 'phone-landscape', use: { ...devices['iPhone 17 landscape'] } },

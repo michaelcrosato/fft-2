@@ -2,7 +2,7 @@
 import { test, expect } from '@playwright/test';
 import { gameUrl, watchErrors, waitForUiText, expectRendering, press, expectNoHorizontalOverflow, expectInViewport, installFakeGamepad } from './helpers';
 
-test('boots to the title menu and renders', async ({ page }, info) => {
+test('boots to the title menu and renders', async ({ page, browserName, headless, launchOptions }, info) => {
   const w = watchErrors(page);
   const backend = new Promise<string>((resolve) => page.on('console', (m) => { const r = /\[renderer\] backend=(\w+)/.exec(m.text()); if (r) resolve(r[1]); }));
   await page.goto(gameUrl(info));
@@ -11,6 +11,17 @@ test('boots to the title menu and renders', async ({ page }, info) => {
   const be = await backend;
   expect(['webgpu', 'webgl2', 'webgl1']).toContain(be);
   info.annotations.push({ type: 'renderer', description: be });
+  // Chromium let past its GPU blocklist for a run's software GL (playwright.config.ts) draws with that GL: on
+  // SwiftShader, software compositing holds the page's main thread through every frame, and CI's tests ran out of time
+  if (browserName === 'chromium' && !headless && launchOptions.args?.includes('--ignore-gpu-blocklist')) {
+    const gl = await page.evaluate(() => {
+      const c = document.createElement('canvas').getContext('webgl2');
+      const ext = c?.getExtension('WEBGL_debug_renderer_info');
+      return ext ? String(c!.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : '';
+    });
+    info.annotations.push({ type: 'gl', description: gl });
+    expect(gl, 'Chromium draws with the software GL the run set up, not SwiftShader').not.toMatch(/SwiftShader/i);
+  }
   await expectNoHorizontalOverflow(page);
   await expectInViewport(page, '.title-menu');
   await page.screenshot({ path: info.outputPath('title.png') });
