@@ -52,7 +52,8 @@ async function firstTurn(p) {
   await begin.click();
   for (let i = 0; i < 240; i++) {
     const skip = p.locator('.skipbtn');
-    if (await skip.isVisible().catch(() => false)) await skip.click({ timeout: 5000 }).catch(() => {});
+    // a click waits on frames, and at high quality in software rendering each takes most of a second
+    if (await skip.isVisible().catch(() => false)) await skip.click({ timeout: 30_000 }).catch(() => {});
     const text = await p.evaluate(() => document.getElementById('ui')?.innerText ?? '');
     if (text.includes('Move') && text.includes('Act') && text.includes('Wait')) return;
     await p.waitForTimeout(1000);
