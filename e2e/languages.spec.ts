@@ -73,7 +73,9 @@ for (const lang of LANGS) {
       const rows = page.locator('#ui .menu .item');
       const n = await rows.count();
       await rows.nth(n - 3).click(); // Controller, before How to Play and Back
-      await expect.poll(async () => (await page.locator('#ui .menu .item').count()) !== n, { timeout: 30_000 }).toBe(true);
+      // the Controller page's rows: Options' rows go at once, and the page opens once its code has loaded (an Escape
+      // pressed in between reaches no menu)
+      await expect.poll(async () => { const c = await page.locator('#ui .menu .item').count(); return c > 0 && c !== n; }, { timeout: 30_000 }).toBe(true);
       await check(page, lang, 'Controller');
       await page.keyboard.press('Escape');
       // the Art Style page (after Graphics quality: fifth row from the end)

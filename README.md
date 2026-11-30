@@ -242,6 +242,9 @@ On Linux or WSL with Docker, the compatibility runner supplies the browsers, the
 and a virtual X display from the [official Playwright image](https://playwright.dev/docs/docker).
 The image version matches the installed Playwright package (currently 1.63.0). Xvfb plus software
 Mesa makes WebGL available in Firefox and WebKit even when the host's headless setup cannot provide it.
+Headed Chromium draws with it too: when `LIBGL_ALWAYS_SOFTWARE` is set (here and in CI), `playwright.config.ts`
+passes `--ignore-gpu-blocklist`. Chromium otherwise refuses a software GL driver and falls back to SwiftShader
+with software compositing, which holds the page's main thread for the whole of every frame.
 No GUI is required. Audio playback tests additionally use a userspace `pulseaudio` binary;
 the runner creates a private null sink and removes it on exit. This supplies the output device
 Firefox needs to advance its Web Audio clock without playing sound on the host desktop.
