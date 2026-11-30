@@ -18,7 +18,6 @@ export const scenes: SceneDef[] = [
     id: 'ch2_title', music: 'chapter',
     cmds: [
       ['title', 'Chapter II', 'Pawn and Player'],
-      ['wait', 1.2],
       ['narrate', "Here I return to the day my tale began: Orvelle Abbey, a year after the fires of Ziekhold, and a princess carried off before the eyes of the men hired to keep her."],
       ['narrate', "The official histories say the Black Lion's brigands took her. The Durant Papers say the rider wore a Northsky officer's coat — and that one of her guards knew his face."],
       ['narrate', "What follows is the account of that pursuit: of a sellsword who learned what his sword was worth, and of the men who were already bidding for it."],
