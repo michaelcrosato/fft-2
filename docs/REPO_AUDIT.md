@@ -453,3 +453,17 @@ scene's fade in, which must pass through the values between (it went from 1 to 0
   black): she is placed there instead. Walking every script as the runner does, no other scene
   spends more than a second on black with nothing on it, except two pauses written as pauses
   (`c4b_altessa_post` and `c4b_epilogue_crown`, 1.5 seconds each).
+
+Then every chapter was played in Chromium with software rendering, from the Prologue through the
+epilogue, the credits and back to the title (story steps 0 to 84), and the 28 side steps with the
+Midnight Deep: each line read, each battle won at once (`?quickwin=1`), with a monitor that records,
+frame by frame, every moment the screen is the fade's black with nothing on it. No text was hidden
+and no page error came up. Timed alone (the full runs shared one machine, which stretched them),
+the end of Chapter II into Chapter III takes 0.22 to 0.28 seconds of black between narration pages
+and 0.5 to 0.66 seconds from a fade out to the next narration, card or loader, where the first fix
+alone left 1 to 3.3 seconds.
+
+The whole Chromium suite passed but one test: the controller test of the world map's Menu and the
+Chronicle failed 4 times in 8 runs, as often on `main` as on this work. It pressed the pad as soon as
+the map's status was in the page, which is before the loader lifts, and the loader takes every
+press; it now waits for the loader to go, as `waitForUiText` does (6 runs in 6 since).
