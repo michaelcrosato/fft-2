@@ -55,8 +55,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      # software rendering on the runner: low quality, and headed under Xvfb with software GL, which
-      # draws several times faster than headless Chromium's SwiftShader
+      # software rendering on the runner: low quality, and headed under Xvfb with software GL (Mesa's
+      # llvmpipe), which draws several times faster than Chromium's SwiftShader. Chromium's GPU blocklist
+      # refuses llvmpipe: with LIBGL_ALWAYS_SOFTWARE set, playwright.config.ts lets it through, since on
+      # SwiftShader every frame held the page's main thread (docs/REPO_AUDIT.md, CI's software GL)
       - run: xvfb-run -a npx playwright test --headed --project=chromium e2e/boot.spec.ts e2e/languages.spec.ts e2e/a11y.spec.ts
         env:
           E2E_QUALITY: low
