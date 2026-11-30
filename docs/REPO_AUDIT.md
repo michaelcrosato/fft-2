@@ -546,3 +546,21 @@ seconds, from three things. They are gone:
   step and 1.02 in the epilogue (its stab). Each of the longest, timed alone: Chapter II's Dorian
   scene 0.19 seconds, the end of `zirkel_after` 0.24, `c3_vessel` into the roof 0.15, and the
   epilogue's stab 0.72 (its 0.6-second pause and the edges of its fades).
+
+# No pause on a blank screen (November 2026)
+
+- The white-out after Altessa and the dark after the epilogue's stab held an empty screen for 0.6
+  seconds; they hold none now (the stab's sound and the 2.5-second reveal carry that beat, the
+  white-out's own 1.5-second fade the other). The camera's move while the Zeltmoor stair is black
+  is a cut. No script spends any time on a black screen with nothing on it.
+- Narration and title cards start their fade in at once, from a committed first style instead of
+  after a 30 ms timer that a slow page runs late, and ease out, so they brighten from the first frame.
+- Every chapter, the epilogue, the credits and the 28 side steps played again, two runs at a time in
+  a 480 × 270 window: no page error, and the longest stretch of black with nothing on it was 0.45
+  seconds in the Prologue and Chapter I, 0.46 in Chapter II, 0.46 in Chapter III, 0.34 and 0.28 in
+  Chapter IV, under 0.6 in every side step. (0.92 at the end of the epilogue was the test driver
+  pressing Enter through "The End"; it no longer presses while a card shows.) Each run's longest,
+  timed again alone in a 320 × 180 window, where the software renderer's frames are as short as a
+  GPU's: 0.20 seconds (Prologue to `sc_ygress_plea`), 0.17 and 0.18 (Chapter II), 0.14 (Chapter III),
+  0.18 (the epilogue, the credits, back to the title) and 0.17 (the Midnight Deep's first landing).
+  What is left is the moment between a fade reaching black and the next page or loader showing.
