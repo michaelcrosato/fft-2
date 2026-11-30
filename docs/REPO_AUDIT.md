@@ -413,3 +413,22 @@ for every page, and the Art Style page's shade now sits behind its panel in ever
 - At night Bold Cel's black outlines barely show on the dark ground; units stand out by their team
   rings, as they do without a style.
 
+
+# Narration and chapter cards on black (November 2026)
+
+Audit pass 2 (25 September) gave the overlays in `#ui` a fixed stacking order with the screen fade on
+top (z-index 50), above narration and chapter cards (35). A narration or card shown after a script
+fades to black, which is how the story writes them, was then drawn under the black: the player saw a
+black screen, and each narration waited for a press with nothing on it. Walking every script as the
+cutscene runner does found 33 narrations and 13 cards shown on black (the opening scene's narration,
+the Prologue's and Chapter I's cards, the Midnight Deep's ten landing cards, "The End"), 40 more when
+the scene before ends on black (127 of 181 do), and the credits and "Fin" card after the last scene.
+
+- The fade now sits under narration, chapter cards, choices and toasts, and still covers the scene
+  and its dialogue (`src/ui/style.css`). No scene plays a line of dialogue or an emote on black,
+  where the fade still covers them. `tests/stacking.test.ts` keeps that order in the unit suite.
+- The credits, now shown, ran past the top and bottom of screens under 1080 pixels tall. They are
+  sized to fit a laptop's screen; on a phone they start at the top and scroll (drag, or up and down).
+- `expectOnTop` (`e2e/helpers.ts`) checks that nothing is drawn over an element, counting layers that
+  ignore the pointer, as the fade does: `toBeVisible` had passed for a card under the fade. The
+  chapter-card test uses it, and a new test checks Chapter I's card and narration over the black.

@@ -579,12 +579,19 @@ async function credits(game: Game) {
     t('flow.credits.rendered'), '', t('flow.credits.inspired'), '',
     t('flow.credits.played_by', { hero: game.state.heroName }), t('flow.credits.days', { days: game.state.day }), t('flow.credits.battles', { battles: game.state.battlesWon }), '', t('flow.credits.thanks'),
   ];
-  const el = h('div.narration', null, h('div', { style: { whiteSpace: 'pre-line', fontStyle: 'normal', fontFamily: 'Cinzel, serif', lineHeight: '2' } }, lines.join('\n')));
+  // Sized to fit a laptop's screen. Where they still don't fit (a phone), they start at the top and
+  // scroll: drag, or up and down (the auto margins centre them only when there is room).
+  const el = h('div.narration', { style: { alignItems: 'flex-start', overflowY: 'auto', touchAction: 'pan-y' } },
+    h('div', { style: { margin: 'auto 0', whiteSpace: 'pre-line', fontStyle: 'normal', fontFamily: 'Cinzel, serif', lineHeight: '1.6', fontSize: 'clamp(13px, calc(2.4 * var(--vh)), 1em)' } }, lines.join('\n')));
   uiRoot().appendChild(el);
-  // any key, button or tap
+  // confirm, back or a tap closes them
   await new Promise<void>((resolve) => {
     const close = () => { pop(); el.removeEventListener('click', close); resolve(); };
-    const pop = input.push((a) => { if (a === 'confirm' || a === 'cancel') close(); return true; });
+    const pop = input.push((a) => {
+      if (a === 'up' || a === 'down') el.scrollBy({ top: (a === 'down' ? 0.4 : -0.4) * el.clientHeight, behavior: 'smooth' });
+      else if (a === 'confirm' || a === 'cancel') close();
+      return true;
+    });
     el.addEventListener('click', close);
   });
   el.remove();
