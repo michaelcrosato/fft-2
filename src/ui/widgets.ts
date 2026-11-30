@@ -319,20 +319,32 @@ export async function titleCard(t1: string, t2?: string, hold = 2600): Promise<v
 }
 
 let fadeEl: HTMLElement | null = null;
+/**
+ * The one fade layer, put in the page once. Its z-index keeps it over the scene and under what a script
+ * shows on its black; moving it in the page (appending it again) would cancel the transition under way,
+ * turning a fade into a cut followed by a still black screen.
+ */
+function fadeLayer(): HTMLElement {
+  if (!fadeEl) fadeEl = h('div.fade');
+  if (!fadeEl.isConnected) {
+    uiRoot().appendChild(fadeEl);
+    // commit its first style, or the first fade jumps to its end
+    void fadeEl.offsetWidth;
+  }
+  return fadeEl;
+}
 export async function fade(dir: 'in' | 'out', secs = 0.6, color = '#000') {
-  if (!fadeEl) { fadeEl = h('div.fade'); uiRoot().appendChild(fadeEl); }
-  fadeEl.style.background = color;
-  fadeEl.style.transition = `opacity ${secs}s`;
-  fadeEl.style.opacity = dir === 'out' ? '1' : '0';
-  uiRoot().appendChild(fadeEl); // keep on top
+  const el = fadeLayer();
+  el.style.background = color;
+  el.style.transition = `opacity ${secs}s`;
+  el.style.opacity = dir === 'out' ? '1' : '0';
   await sleep(secs * 1000 + 30);
 }
 export function setFadeImmediate(v: number) {
-  if (!fadeEl) fadeEl = h('div.fade');
-  if (!fadeEl.isConnected) uiRoot().appendChild(fadeEl);
-  fadeEl.style.transition = 'none'; fadeEl.style.opacity = String(v);
+  const el = fadeLayer();
+  el.style.transition = 'none'; el.style.opacity = String(v);
   // Commit the starting opacity before fade() enables a transition in the same task.
-  void fadeEl.offsetWidth;
+  void el.offsetWidth;
 }
 
 // ---------------------------------------------------------------------------

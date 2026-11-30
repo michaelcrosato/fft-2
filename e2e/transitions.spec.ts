@@ -297,6 +297,35 @@ test("narration and chapter cards are drawn over the black a scene fades to", as
 	errors.assertClean();
 });
 
+test("a scene's fade is a fade, not a cut followed by a still screen", async ({
+	page,
+}, info) => {
+	const errors = watchErrors(page);
+	// the fade layer's opacity from the start (under the loader too: how long it stays up varies)
+	await page.addInitScript(() => {
+		const w = window as unknown as { __fadeOpacities: number[] };
+		w.__fadeOpacities = [];
+		setInterval(() => {
+			const fade = document.querySelector(".fade");
+			if (fade) w.__fadeOpacities.push(Number(getComputedStyle(fade).opacity));
+		}, 40);
+	});
+	// the Prologue's first scene fades in from black over 2.5 s (src/data/scenes/ch1.ts)
+	await page.goto(
+		gameUrl(info, { test: "scene", id: "sc_pro_alazar", quality: "low" }),
+	);
+	await expect(page.locator(".dialogue")).toBeVisible({ timeout: 90_000 });
+	const opacities = await page.evaluate(
+		() => (window as unknown as { __fadeOpacities: number[] }).__fadeOpacities,
+	);
+	// from black to clear through the values between (a cut goes from 1 to 0 at once)
+	expect(
+		opacities.filter((o) => o > 0.05 && o < 0.95).length,
+		`opacities seen: ${JSON.stringify(opacities.filter((o, i) => o !== opacities[i - 1]))}`,
+	).toBeGreaterThan(0);
+	errors.assertClean();
+});
+
 test("skipping chapter cards does not flash an empty scene or restart the loader", async ({
 	page,
 }, info) => {

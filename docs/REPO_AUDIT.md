@@ -432,3 +432,14 @@ the scene before ends on black (127 of 181 do), and the credits and "Fin" card a
 - `expectOnTop` (`e2e/helpers.ts`) checks that nothing is drawn over an element, counting layers that
   ignore the pointer, as the fade does: `toBeVisible` had passed for a card under the fade. The
   chapter-card test uses it, and a new test checks Chapter I's card and narration over the black.
+
+# Scripted fades that cut (November 2026)
+
+Timing Chapter II's transitions frame by frame found that no scripted fade animated. `fade()` appended
+the fade layer to `#ui` again on every call, to keep it on top by page order, and a moved element
+loses the transition under way: every fade out cut to black and then held a still black screen for
+its length (1 to 3 seconds at most scenes' ends), and every fade in jumped clear (behind the loader
+for a scene's first one). The layer's z-index keeps its place, so it is put in the page once now
+(`src/ui/widgets.ts`): Chapter II's 1.5-second fade outs darken over their 1.5 seconds, and the next
+scene follows the black in about 0.3 seconds. An e2e test samples the layer through the first
+scene's fade in, which must pass through the values between (it went from 1 to 0 at once).
