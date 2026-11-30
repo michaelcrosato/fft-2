@@ -584,7 +584,7 @@ export const scenes: SceneDef[] = [
       ['remove', 'mattis'],
       // up the stair while the screen is black: placed, not walked (a walk nobody sees is only a longer black)
       ['actor', 'adria', 'adria', 6, 3, 'N'],
-      ['camera', { at: 'oriane', zoom: 1.2, time: 0.1 }],
+      ['camera', { at: 'oriane', zoom: 1.2, time: 0 }],
       ['fade', 'in', 0.8],
       ['say', 'oriane', 'Adria? Adria! They told me you had gone over to the heretic.'],
       ['anim', 'adria', 'kneel'],
