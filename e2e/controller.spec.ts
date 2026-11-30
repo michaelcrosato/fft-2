@@ -191,6 +191,8 @@ for (const kind of ['playstation', 'xbox'] as const) {
       await pad.tap(DOWN); // Play in Browser
       await pad.tap(A);
       await expect(page.locator('.world-status')).toBeVisible({ timeout: 120_000 });
+      // the map's status is in the page before the loader lifts, and the loader takes every press
+      await expect(page.locator('#loading')).toHaveCount(0, { timeout: 120_000 });
       await pad.tap(UP); // the next place on the map
       await pad.tap(OPTIONS); // the world's Menu
       await padTo(page, pad, 'Chronicle');

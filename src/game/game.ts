@@ -13,7 +13,7 @@ import { saveGame, joinCharacter, leaveCharacter, addItem, hero, loadOptions, AU
 import type { RosterUnit } from './roster';
 import { portrait } from '../gfx/portraits';
 import { buildHumanoid } from '../gfx/models/humanoid';
-import { fade, setFadeImmediate, menu, toast, titleCard } from '../ui/widgets';
+import { fade, fadeCovers, setFadeImmediate, menu, toast, titleCard } from '../ui/widgets';
 import { h, uiRoot, sleep } from '../ui/dom';
 import { input } from '../ui/input';
 import { audio } from '../audio/audio';
@@ -102,12 +102,15 @@ export class Game {
     const dt = Math.min(0.05, rawDt);
     this.last = now;
     const paused = gameClock.paused;
+    // under the loader or a fade's black nothing of the view shows: draw nothing, so what shows
+    // over the black (narration, cards, the next loader) doesn't wait on frames nobody sees
+    const hidden = loading.preparing || fadeCovers();
     if (!paused) {
-      if (!loading.preparing) this.autoQuality(rawDt);
+      if (!hidden) this.autoQuality(rawDt);
       if (this.state && !loading.preparing) this.state.playtime += dt;
       this.screen?.update(dt);
     }
-    if (!loading.preparing) {
+    if (!hidden) {
       const c = renderer.domElement, size = `${c.width}x${c.height}`;
       if (!paused || size !== this.pausedSize) {
         this.screen?.render();

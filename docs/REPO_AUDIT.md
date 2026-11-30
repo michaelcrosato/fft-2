@@ -433,7 +433,6 @@ the scene before ends on black (127 of 181 do), and the credits and "Fin" card a
   ignore the pointer, as the fade does: `toBeVisible` had passed for a card under the fade. The
   chapter-card test uses it, and a new test checks Chapter I's card and narration over the black.
 
-
 # CI's software GL (November 2026)
 
 CI's browser-smoke job failed now and then on the same three tests (run 48 on `main`, runs 51 and 53): the
@@ -490,3 +489,38 @@ other runs. Green runs were slow too: the new-game test took 2.3 and 2.9 of its 
   its first attempt. The step took 2.1 and 1.6 minutes (10.3 to 22.4 before), the new-game test 24 and
   19 s, the battle turns 14 to 32 s, and the Art Style step 58 and 48 s. The boot spec's check passed,
   so Chromium drew with llvmpipe there.
+
+# Scripted fades that cut (November 2026)
+
+Timing Chapter II's transitions frame by frame found that no scripted fade animated. `fade()` appended
+the fade layer to `#ui` again on every call, to keep it on top by page order, and a moved element
+loses the transition under way: every fade out cut to black and then held a still black screen for
+its length (1 to 3 seconds at most scenes' ends), and every fade in jumped clear (behind the loader
+for a scene's first one). The layer's z-index keeps its place, so it is put in the page once now
+(`src/ui/widgets.ts`): Chapter II's 1.5-second fade outs darken over their 1.5 seconds, and the next
+scene follows the black in about 0.3 seconds. An e2e test samples the layer through the first
+scene's fade in, which must pass through the values between (it went from 1 to 0 at once).
+
+- The game drew the 3D view every frame under a fade's black too, so on a slow device whatever shows
+  over the black waited on frames nobody saw: entering a scene from black, its opening narration
+  showed 1.9 seconds after the loader lifted in software rendering (frames of 400 to 530 ms). Nothing
+  is drawn while the fade covers the screen now, as nothing was drawn under the loader, and the same
+  narration shows in 0.13 seconds; drawing resumes with a fade in's first frame (`fadeCovers()`).
+- `s4_zeltmoor_post` walked Adria six tiles up a stair while the screen was black (1.6 seconds of
+  black): she is placed there instead. Walking every script as the runner does, no other scene
+  spends more than a second on black with nothing on it, except two pauses written as pauses
+  (`c4b_altessa_post` and `c4b_epilogue_crown`, 1.5 seconds each).
+
+Then every chapter was played in Chromium with software rendering, from the Prologue through the
+epilogue, the credits and back to the title (story steps 0 to 84), and the 28 side steps with the
+Midnight Deep: each line read, each battle won at once (`?quickwin=1`), with a monitor that records,
+frame by frame, every moment the screen is the fade's black with nothing on it. No text was hidden
+and no page error came up. Timed alone (the full runs shared one machine, which stretched them),
+the end of Chapter II into Chapter III takes 0.22 to 0.28 seconds of black between narration pages
+and 0.5 to 0.66 seconds from a fade out to the next narration, card or loader, where the first fix
+alone left 1 to 3.3 seconds.
+
+The whole Chromium suite passed but one test: the controller test of the world map's Menu and the
+Chronicle failed 4 times in 8 runs, as often on `main` as on this work. It pressed the pad as soon as
+the map's status was in the page, which is before the loader lifts, and the loader takes every
+press; it now waits for the loader to go, as `waitForUiText` does (6 runs in 6 since).
